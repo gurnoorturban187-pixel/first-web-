@@ -1,63 +1,71 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Gurnoor's Website</title>
-
-    <!-- CSS File -->
-    <link rel="stylesheet" href="style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#fff8ef">
+  <meta name="description" content="PlayNova is a colorful home for quick, free browser games.">
+  <title>PlayNova — Play Something Fun</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
+  <header class="site-header">
+    <a class="brand" href="#" aria-label="PlayNova home"><span class="brand-mark">✦</span>play<span>nova</span></a>
+    <label class="search-box"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="Search all games..." autocomplete="off" aria-label="Search games"><kbd>⌘ K</kbd></label>
+    <button class="saved-toggle" id="favoritesBtn" type="button" aria-pressed="false"><span>♡</span><span class="saved-label">Saved</span><span class="saved-count" id="savedCount">0</span></button>
+  </header>
 
-    <!-- Navigation -->
-    <header>
-        <nav>
-            <h2>GURNOOR.</h2>
+  <main class="page-shell">
+    <section class="hero">
+      <div class="hero-copy">
+        <span class="eyebrow"><i></i> YOUR DAILY DOSE OF FUN</span>
+        <h1>Big fun.<br><span>Zero boredom.</span></h1>
+        <p>Pick a game, jump right in, and make today a high-score day.</p>
+        <a class="primary-button" href="#game-library">Explore games <span>↘</span></a>
+        <div class="hero-proof"><span class="proof-avatars">🎮 🧩 🚀</span><span>Little games. Big smiles.</span></div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <span class="art-spark spark-one">✦</span><span class="art-spark spark-two">✳</span>
+        <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
+        <div class="art-gamepad">🎮</div><span class="art-bubble bubble-one">⚡</span><span class="art-bubble bubble-two">🟣</span>
+      </div>
+      <span class="hero-sticker">LET'S PLAY!</span>
+    </section>
 
-            <ul>
-                <li><a href="#home">Home</a></li>
-                <li><a href="#about">About</a></li>
-                <li><a href="#contact">Contact</a></li>
-            </ul>
-        </nav>
-    </header>
+    <section class="quick-stats" aria-label="Platform highlights">
+      <div><strong>06</strong><span>mini games</span></div><div><strong>06</strong><span>categories</span></div><div><strong>100%</strong><span>free to play</span></div>
+    </section>
 
-    <!-- Main Section -->
-    <main>
+    <section class="library-section" id="game-library">
+      <div class="section-top"><div><span class="eyebrow">FIND YOUR NEXT FAVORITE</span><h2>Explore the arcade<span class="heading-dot">.</span></h2></div><span class="results-count" id="gameCount">6 GAMES</span></div>
+      <nav class="category-rail" id="categoryList" aria-label="Filter games">
+        <button class="category-chip active" data-category="All" type="button">🌈 <span>All games</span></button>
+        <button class="category-chip" data-category="Arcade" type="button">👾 <span>Arcade</span></button>
+        <button class="category-chip" data-category="Puzzle" type="button">🧩 <span>Puzzle</span></button>
+        <button class="category-chip" data-category="Action" type="button">⚡ <span>Action</span></button>
+        <button class="category-chip" data-category="Sports" type="button">🏆 <span>Sports</span></button>
+        <button class="category-chip" data-category="Racing" type="button">🏎️ <span>Racing</span></button>
+        <button class="category-chip" data-category="Brain" type="button">🧠 <span>Brain</span></button>
+      </nav>
+      <div class="game-grid" id="gameGrid" aria-live="polite"></div>
+      <div class="empty-state" id="emptyMessage" hidden><span>🕵️</span><h3>No games found</h3><p>Try another title or category.</p><button id="resetFilters" class="text-button" type="button">Clear filters</button></div>
+    </section>
 
-        <section id="home">
-            <h1>Welcome to My Website</h1>
-            <p>Learning to build amazing websites.</p>
-            <button id="startBtn">Get Started</button>
-        </section>
+    <section class="bottom-banner"><div class="banner-icon">🌟</div><div><span class="eyebrow">YOUR NEXT HIGH SCORE AWAITS</span><h2>Take a little play break.</h2><p>Choose a favorite and see how far you can go.</p></div><a href="#game-library" class="banner-link">Find a game <span>→</span></a></section>
+  </main>
 
-        <!-- About Section -->
-        <section id="about">
-            <h2>About Me</h2>
-            <p>I'm learning web development.</p>
-        </section>
+  <footer class="site-footer"><a class="brand" href="#"><span class="brand-mark">✦</span>play<span>nova</span></a><p>Made for fun. Built with curiosity.</p><span>© <span id="year"></span> PlayNova</span></footer>
 
-        <!-- Contact Section -->
-        <section id="contact">
-            <h2>Contact</h2>
-            <p>Welcome to my website!</p>
-        </section>
-
-    </main>
-
-    <!-- Footer -->
-    <footer>
-        <p>© 2026 Gurnoor. All rights reserved.</p>
-    </footer>
-
-    <!-- JavaScript File -->
-    <script src="script.js"></script>
-
+  <div class="game-modal" id="gameModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-backdrop" data-close-modal></div>
+    <section class="game-window">
+      <div class="game-window-top"><span class="window-brand">✦ PLAYNOVA ARCADE</span><button class="close-button" id="closeModal" type="button" aria-label="Close game">✕</button></div>
+      <div id="gameScreen" class="game-screen"></div>
+    </section>
+  </div>
+  <script src="script.js"></script>
 </body>
 </html>
-
