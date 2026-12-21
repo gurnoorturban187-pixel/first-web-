@@ -10,7 +10,7 @@ import { createClient } from "@supabase/supabase-js";
 const app = express();
 const httpServer = createServer(app);
 const PORT = Number(process.env.PORT || 3000);
-const allowedOrigins = (process.env.FRONTEND_ORIGIN || "").split(",").map(v => v.trim()).filter(Boolean);
+const allowedOrigins = (process.env.FRONTEND_ORIGIN || "http://localhost:3000").split(",").map(v => v.trim()).filter(Boolean);
 const hasSupabase = Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_ANON_KEY && process.env.SUPABASE_SERVICE_ROLE_KEY);
 const authClient = hasSupabase ? createClient(process.env.SUPABASE_URL, process.env.SUPABASE_ANON_KEY) : null;
 const db = hasSupabase ? createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false, autoRefreshToken: false } }) : null;
