@@ -1,212 +1,39 @@
-
-const games = [
-  {id:1, name:"Turbo Racing", category:"Racing", emoji:"🏎️", bg:"#ffe0ce"},
-  {id:2, name:"Space Battle", category:"Action", emoji:"🚀", bg:"#dcdcff"},
-  {id:3, name:"Brain Master", category:"Puzzle", emoji:"🧩", bg:"#d5f5df"},
-  {id:4, name:"Football Stars", category:"Sports", emoji:"⚽", bg:"#fff0bd"},
-  {id:5, name:"Jungle Quest", category:"Adventure", emoji:"🌴", bg:"#c8f3dd"},
-  {id:6, name:"Pixel World", category:"Arcade", emoji:"👾", bg:"#f3d4ff"},
-  {id:7, name:"Drift Legends", category:"Racing", emoji:"🏁", bg:"#ffd6df"},
-  {id:8, name:"Magic Blocks", category:"Puzzle", emoji:"💎", bg:"#d2edff"}
+const games=[
+{id:"tap",name:"Tap Rush",category:"Arcade",emoji:"👆",color:"#ffe0e9",description:"How many taps can you score in 10 seconds?",badge:"QUICK PLAY"},
+{id:"memory",name:"Memory Match",category:"Puzzle",emoji:"🧠",color:"#e8e0ff",description:"Flip the cards and find all matching pairs.",badge:"BRAIN GAME"},
+{id:"guess",name:"Number Ninja",category:"Brain",emoji:"🥷",color:"#d9f4e5",description:"Can you guess the secret number in 7 tries?",badge:"THINK FAST"},
+{id:"rps",name:"Rock Paper Scissors",category:"Sports",emoji:"✊",color:"#ffe9c8",description:"Challenge the computer to a classic showdown.",badge:"CLASSIC"},
+{id:"reaction",name:"Reaction Rocket",category:"Action",emoji:"🚀",color:"#dcecff",description:"Wait for green, then tap as quickly as you can.",badge:"REFLEX TEST"},
+{id:"color",name:"Color Dash",category:"Racing",emoji:"🎨",color:"#ffdfd1",description:"Match the color word to its real color before time runs out.",badge:"SPEED ROUND"}
 ];
-
-let selectedCategory = "All";
-let favorites = [];
-let showingFavorites = false;
-let timer = null;
-let score = 0;
-let seconds = 10;
-
-const grid = document.getElementById("gameGrid");
-const searchInput = document.getElementById("searchInput");
-const categoryList = document.getElementById("categoryList");
-const gameCount = document.getElementById("gameCount");
-const sectionTitle = document.getElementById("sectionTitle");
-const emptyMessage = document.getElementById("emptyMessage");
-const modal = document.getElementById("gameModal");
-const gameScreen = document.getElementById("gameScreen");
-
-function renderGames() {
-  const query = searchInput.value.toLowerCase().trim();
-
-  const filtered = games.filter(game => {
-    const matchesCategory =
-      selectedCategory === "All" ||
-      game.category === selectedCategory;
-
-    const matchesSearch =
-      game.name.toLowerCase().includes(query) ||
-      game.category.toLowerCase().includes(query);
-
-    const matchesFavorite =
-      !showingFavorites || favorites.includes(game.id);
-
-    return matchesCategory && matchesSearch && matchesFavorite;
-  });
-
-  grid.innerHTML = filtered.map(game => `
-    <article class="game-card">
-      <div class="game-art" style="background:${game.bg}">
-        <span>${game.emoji}</span>
-      </div>
-      <div class="game-info">
-        <h3>${game.name}</h3>
-        <p>${game.category} · Free to play</p>
-        <div class="game-actions">
-          <button class="play-btn" data-play="${game.id}">
-            Play Now →
-          </button>
-          <button class="favorite-btn ${favorites.includes(game.id) ? "saved" : ""}"
-            data-favorite="${game.id}"
-            aria-label="Save ${game.name}">
-            ${favorites.includes(game.id) ? "♥" : "♡"}
-          </button>
-        </div>
-      </div>
-    </article>
-  `).join("");
-
-  gameCount.textContent = `${filtered.length} GAMES`;
-  sectionTitle.textContent = showingFavorites
-    ? "Your Saved Games"
-    : selectedCategory === "All"
-      ? "Popular Games"
-      : selectedCategory + " Games";
-
-  emptyMessage.hidden = filtered.length !== 0;
+const $=id=>document.getElementById(id);
+const grid=$("gameGrid"),search=$("searchInput"),modal=$("gameModal"),screen=$("gameScreen");
+let category="All",savedOnly=false,saved=loadSaved(),gameCleanup=null;
+function loadSaved(){try{return JSON.parse(localStorage.getItem("playnova-saved")||"[]")}catch{return[]}}
+function saveSaved(){try{localStorage.setItem("playnova-saved",JSON.stringify(saved))}catch{}$("savedCount").textContent=saved.length}
+function render(){
+ const q=search.value.trim().toLowerCase();
+ const visible=games.filter(g=>(category==="All"||g.category===category)&&(!savedOnly||saved.includes(g.id))&&(!q||(g.name+" "+g.category+" "+g.description).toLowerCase().includes(q)));
+ grid.innerHTML=visible.map(g=>`<article class="game-card"><div class="game-art" style="background:${g.color}"><span class="game-tag">${g.badge}</span><button class="card-favorite ${saved.includes(g.id)?"saved":""}" data-save="${g.id}" aria-label="Save ${g.name}" aria-pressed="${saved.includes(g.id)}">${saved.includes(g.id)?"♥":"♡"}</button><span class="game-emoji">${g.emoji}</span></div><div class="game-info"><h3>${g.name}</h3><p>${g.description}</p><div class="card-bottom"><button class="play-button" data-play="${g.id}">Play now ↗</button><span class="play-hint">FREE · INSTANT</span></div></div></article>`).join("");
+ $("gameCount").textContent=visible.length+" GAMES";
+ $("emptyMessage").hidden=visible.length!==0;
 }
-
-categoryList.addEventListener("click", event => {
-  const button = event.target.closest("[data-category]");
-  if (!button) return;
-
-  selectedCategory = button.dataset.category;
-  showingFavorites = false;
-
-  document.querySelectorAll(".category").forEach(item => {
-    item.classList.toggle("active", item === button);
-  });
-
-  renderGames();
-});
-
-searchInput.addEventListener("input", renderGames);
-
-document.getElementById("favoritesBtn").addEventListener("click", () => {
-  showingFavorites = !showingFavorites;
-  selectedCategory = "All";
-
-  document.querySelectorAll(".category").forEach(item => {
-    item.classList.toggle(
-      "active",
-      item.dataset.category === "All"
-    );
-  });
-
-  renderGames();
-  document.getElementById("games").scrollIntoView();
-});
-
-grid.addEventListener("click", event => {
-  const favoriteButton = event.target.closest("[data-favorite]");
-  const playButton = event.target.closest("[data-play]");
-
-  if (favoriteButton) {
-    const id = Number(favoriteButton.dataset.favorite);
-
-    if (favorites.includes(id)) {
-      favorites = favorites.filter(item => item !== id);
-    } else {
-      favorites.push(id);
-    }
-
-    renderGames();
-  }
-
-  if (playButton) {
-    const game = games.find(
-      item => item.id === Number(playButton.dataset.play)
-    );
-
-    openGame(game);
-  }
-});
-
-function openGame(game) {
-  stopGame();
-  modal.classList.add("open");
-  modal.setAttribute("aria-hidden", "false");
-
-  gameScreen.innerHTML = `
-    <div style="font-size:55px">${game.emoji}</div>
-    <span class="eyebrow">${game.category} GAME</span>
-    <h2>${game.name}</h2>
-    <p>Try our PlayNova mini-game demo!</p>
-    <p>Click the button as many times as possible in 10 seconds.</p>
-    <div class="score" id="score">Score: 0</div>
-    <p id="timerText">Time: 10 seconds</p>
-    <button class="demo-button" id="startGame">Start Game</button>
-    <button class="demo-button" id="tapGame" hidden>CLICK ME! 🎯</button>
-    <p id="gameMessage">Ready when you are!</p>
-  `;
-
-  document.getElementById("startGame").addEventListener("click", startGame);
-}
-
-function startGame() {
-  stopGame();
-  score = 0;
-  seconds = 10;
-
-  const startButton = document.getElementById("startGame");
-  const tapButton = document.getElementById("tapGame");
-  const scoreText = document.getElementById("score");
-  const timerText = document.getElementById("timerText");
-  const message = document.getElementById("gameMessage");
-
-  startButton.hidden = true;
-  tapButton.hidden = false;
-  message.textContent = "Go! Go! Go!";
-
-  tapButton.addEventListener("click", () => {
-    if (seconds <= 0) return;
-    score++;
-    scoreText.textContent = "Score: " + score;
-  });
-
-  timerText.textContent = "Time: 10 seconds";
-
-  timer = setInterval(() => {
-    seconds--;
-    timerText.textContent = "Time: " + seconds + " seconds";
-
-    if (seconds <= 0) {
-      stopGame();
-      tapButton.hidden = true;
-      startButton.hidden = false;
-      startButton.textContent = "Play Again";
-      message.textContent = "Time's up! Your final score: " + score;
-    }
-  }, 1000);
-}
-
-function stopGame() {
-  if (timer) {
-    clearInterval(timer);
-    timer = null;
-  }
-}
-
-function closeGame() {
-  stopGame();
-  modal.classList.remove("open");
-  modal.setAttribute("aria-hidden", "true");
-}
-
-document.getElementById("closeModal").addEventListener("click", closeGame);
-
-modal.addEventListener("click", event => {
-  if (event.target === modal) closeGame();
-});
-
-renderGames();
+function setCategory(value){category=value;document.querySelectorAll(".category-chip").forEach(b=>b.classList.toggle("active",b.dataset.category===value));render()}
+$("categoryList").addEventListener("click",e=>{const b=e.target.closest("[data-category]");if(b){savedOnly=false;$("favoritesBtn").setAttribute("aria-pressed","false");setCategory(b.dataset.category)}});
+search.addEventListener("input",render);
+$("favoritesBtn").addEventListener("click",()=>{savedOnly=!savedOnly;$("favoritesBtn").setAttribute("aria-pressed",String(savedOnly));setCategory("All");$("game-library").scrollIntoView({behavior:"smooth"})});
+grid.addEventListener("click",e=>{const save=e.target.closest("[data-save]"),play=e.target.closest("[data-play]");if(save){const id=save.dataset.save;saved=saved.includes(id)?saved.filter(x=>x!==id):[...saved,id];saveSaved();render()}if(play)launch(play.dataset.play)});
+$("resetFilters").addEventListener("click",()=>{search.value="";savedOnly=false;$("favoritesBtn").setAttribute("aria-pressed","false");setCategory("All")});
+$("year").textContent=new Date().getFullYear();
+document.addEventListener("keydown",e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k"){e.preventDefault();search.focus()}if(e.key==="Escape")closeGame()});
+function launch(id){const game=games.find(g=>g.id===id);if(!game)return;cleanupGame();modal.classList.add("open");modal.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";screen.innerHTML=`<div class="game-kicker">${game.category.toUpperCase()} · PLAYNOVA ORIGINAL</div><div style="font-size:48px;margin:8px">${game.emoji}</div><h2 id="modalTitle">${game.name}</h2><p>${game.description}</p><div id="gameMount"></div>`;const mount=$("gameMount");({tap:tapGame,memory:memoryGame,guess:guessGame,rps:rpsGame,reaction:reactionGame,color:colorGame})[id](mount)}
+function cleanupGame(){if(gameCleanup){gameCleanup();gameCleanup=null}}
+function closeGame(){cleanupGame();modal.classList.remove("open");modal.setAttribute("aria-hidden","true");document.body.style.overflow=""}
+$("closeModal").addEventListener("click",closeGame);modal.addEventListener("click",e=>{if(e.target.hasAttribute("data-close-modal"))closeGame()});
+function tapGame(root){root.innerHTML='<div class="game-score" id="tapScore">0</div><p id="tapTime">10 seconds left</p><button class="game-action" id="tapStart">Start round</button><button class="tap-target" id="tapTarget" hidden>⚡</button><p class="game-feedback" id="tapFeedback">Tap as fast as you can!</p>';let interval=null;const start=$("tapStart"),target=$("tapTarget");start.onclick=()=>{let time=10,score=0;start.hidden=true;target.hidden=false;$("tapScore").textContent="0";$("tapTime").textContent="10 seconds left";$("tapFeedback").textContent="GO GO GO!";target.onclick=()=>{$("tapScore").textContent=++score};interval=setInterval(()=>{time--;$("tapTime").textContent=time+" seconds left";if(time<=0){clearInterval(interval);target.hidden=true;start.hidden=false;start.textContent="Play again";$("tapFeedback").textContent="Time! You scored "+score+" taps."}},1000)};gameCleanup=()=>clearInterval(interval)}
+function memoryGame(root){const icons=["🍓","🚀","🐸","⭐","🍓","🚀","🐸","⭐"];let deck=[...icons].sort(()=>Math.random()-.5),first=null,lock=false,matches=0,moves=0;root.innerHTML='<p id="memoryStats">Find all 4 pairs · Moves: 0</p><div class="memory-grid">'+deck.map((_,i)=>'<button class="memory-card" data-card="'+i+'" aria-label="Hidden card">?</button>').join("")+'</div><p class="game-feedback" id="memoryFeedback">Choose two cards.</p><button class="game-action secondary" id="memoryAgain">Shuffle cards</button>';const buttons=[...root.querySelectorAll("[data-card]")];buttons.forEach((b,i)=>b.onclick=()=>{if(lock||b.classList.contains("matched")||b===first)return;b.textContent=deck[i];b.classList.add("flipped");if(!first){first=b;return}moves++;$("memoryStats").textContent="Find all 4 pairs · Moves: "+moves;if(first.textContent===b.textContent){first.classList.add("matched");b.classList.add("matched");first=null;if(++matches===4)$("memoryFeedback").textContent="Brilliant! You matched every pair in "+moves+" moves."}else{lock=true;const previous=first;first=null;const t=setTimeout(()=>{previous.textContent="?";b.textContent="?";previous.classList.remove("flipped");b.classList.remove("flipped");lock=false},650);timers.push(t)}});const timers=[];$("memoryAgain").onclick=()=>memoryGame(root);gameCleanup=()=>timers.forEach(clearTimeout)}
+function guessGame(root){let secret=Math.floor(Math.random()*50)+1,tries=7;root.innerHTML='<p>Pick a number between 1 and 50.</p><div class="game-score" id="guessTries">7 tries left</div><input class="number-input" id="guessInput" type="number" min="1" max="50" inputmode="numeric" placeholder="1–50"><button class="game-action" id="guessButton">Guess</button><p class="game-feedback" id="guessFeedback">You can do it!</p><button class="game-action secondary" id="guessAgain">New number</button>';const input=$("guessInput");$("guessButton").onclick=()=>{const n=Number(input.value);if(!Number.isInteger(n)||n<1||n>50){$("guessFeedback").textContent="Enter a whole number from 1 to 50.";return}tries--;$("guessTries").textContent=tries+" tries left";if(n===secret){$("guessFeedback").textContent="Correct! You're a Number Ninja! 🥷";$("guessButton").disabled=true}else if(tries===0){$("guessFeedback").textContent="Out of tries! The number was "+secret+".";$("guessButton").disabled=true}else $("guessFeedback").textContent=n<secret?"Too low — go higher!":"Too high — go lower!";input.value=""};$("guessAgain").onclick=()=>guessGame(root)}
+function rpsGame(root){let score=0,round=0;const choices=[["rock","✊"],["paper","✋"],["scissors","✌️"]];root.innerHTML='<div class="game-score" id="rpsScore">You 0 — 0 CPU</div><p>Choose your move.</p><div class="rps-options">'+choices.map(([n,e])=>'<button class="rps-choice" data-rps="'+n+'" aria-label="'+n+'">'+e+'</button>').join("")+'</div><p class="game-feedback" id="rpsFeedback">First to 5 wins!</p>';root.querySelectorAll("[data-rps]").forEach(b=>b.onclick=()=>{if(round>=5)return;const cpu=choices[Math.floor(Math.random()*3)][0],you=b.dataset.rps;let result=you===cpu?"It's a tie!":({rock:"scissors",paper:"rock",scissors:"paper"})[you]===cpu?"You win this round!":"CPU wins this round!";if(result.startsWith("You win"))score++;if(result.startsWith("CPU"))round++;else if(!result.startsWith("It's"))round++;$("rpsScore").textContent="You "+score+" — "+(round-score)+" CPU";$("rpsFeedback").textContent="You: "+you+" · CPU: "+cpu+". "+result+(round>=5?" Match complete!":"")})}
+function reactionGame(root){let state="idle",startAt=0,timeout=null;root.innerHTML='<p>Press start. Wait for the panel to turn green, then tap it!</p><button class="reaction-pad" id="reactionPad">Start test</button><p class="game-feedback" id="reactionFeedback">No false starts!</p>';const pad=$("reactionPad");pad.onclick=()=>{if(state==="idle"||state==="done"){state="wait";pad.className="reaction-pad wait";pad.textContent="Wait for green...";$("reactionFeedback").textContent="Stay ready!";timeout=setTimeout(()=>{state="ready";startAt=performance.now();pad.className="reaction-pad ready";pad.textContent="TAP NOW!"},1000+Math.random()*2500)}else if(state==="wait"){clearTimeout(timeout);state="done";pad.className="reaction-pad";pad.textContent="Too soon! Try again";$("reactionFeedback").textContent="Wait for green before tapping."}else if(state==="ready"){const ms=Math.round(performance.now()-startAt);state="done";pad.className="reaction-pad";pad.textContent="Try again";$("reactionFeedback").textContent="Your reaction time: "+ms+" ms. "+(ms<300?"Lightning fast!":"Nice try!")}};gameCleanup=()=>clearTimeout(timeout)}
+function colorGame(root){const colors=[["RED","#f05268"],["BLUE","#4779ed"],["GREEN","#29a875"],["PURPLE","#9360d8"],["ORANGE","#f19a3e"]];let points=0,time=15,active=false,timer=null,current=null;root.innerHTML='<div class="game-score" id="colorScore">Score: 0</div><p id="colorTime">15 seconds</p><div id="colorWord" style="font-size:42px;font-weight:1000;padding:15px">READY?</div><p>Tap the button matching the word, not the ink color.</p><div class="rps-options" id="colorOptions"></div><button class="game-action" id="colorStart">Start color dash</button><p class="game-feedback" id="colorFeedback">15-second challenge!</p>';const next=()=>{current=colors[Math.floor(Math.random()*colors.length)];const ink=colors[Math.floor(Math.random()*colors.length)];$("colorWord").textContent=current[0];$("colorWord").style.color=ink[1];$("colorOptions").innerHTML=colors.map(c=>'<button class="game-action secondary" data-color="'+c[0]+'">'+c[0]+'</button>').join("");};$("colorStart").onclick=()=>{clearInterval(timer);points=0;time=15;active=true;$("colorScore").textContent="Score: 0";$("colorStart").hidden=true;next();timer=setInterval(()=>{time--;$("colorTime").textContent=time+" seconds";if(time<=0){clearInterval(timer);active=false;$("colorStart").hidden=false;$("colorStart").textContent="Play again";$("colorFeedback").textContent="Time! Final score: "+points}},1000)};$("colorOptions").onclick=e=>{const b=e.target.closest("[data-color]");if(!b||!active)return;if(b.dataset.color===current[0]){points++;$("colorFeedback").textContent="Correct!";}else $("colorFeedback").textContent="Not quite — keep going!";$("colorScore").textContent="Score: "+points;next()};gameCleanup=()=>clearInterval(timer)}
+saveSaved();render();
