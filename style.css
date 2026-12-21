@@ -4,3 +4,20 @@
 /* Live multiplayer lobby */
 .multiplayer-section{padding:8px 0 55px}.live-status{display:inline-flex;align-items:center;gap:7px;padding:8px 12px;border:1px solid var(--line);border-radius:30px;background:#fff;font-size:11px;font-weight:900;color:#9a7180}.live-status:before{content:"";width:7px;height:7px;border-radius:50%;background:#e6a1a1}.live-status[data-online="true"]{color:#16834f;background:#effbf4;border-color:#d4f2df}.live-status[data-online="true"]:before{background:#27b66b;box-shadow:0 0 0 4px #27b66b20}.lobby-panel{display:grid;grid-template-columns:1.1fr .9fr;gap:30px;align-items:center;padding:30px;border:1px solid var(--line);border-radius:23px;background:linear-gradient(120deg,#f0edff,#fff0f4)}.lobby-icon{font-size:34px}.lobby-panel h3{font-size:22px;margin:9px 0 7px}.lobby-panel p{max-width:470px;color:var(--muted);font-size:13px;line-height:1.7;margin:0}.lobby-controls{display:grid;gap:10px}.lobby-controls .primary-button{justify-content:center;border:0;cursor:pointer}.join-room{display:flex;gap:8px}.join-room input{width:0;min-width:0;flex:1;border:1px solid #e5def9;border-radius:11px;padding:10px 12px;background:#fff;text-transform:uppercase;letter-spacing:3px;font-weight:1000;outline:none}.join-room input:focus{border-color:var(--purple)}.room-info{min-height:18px;font-size:11px!important;font-weight:800}.lobby-controls [hidden]{display:none!important}
 @media(max-width:700px){.lobby-panel{grid-template-columns:1fr;gap:20px;padding:22px}.multiplayer-section .section-top{align-items:center}.live-status{font-size:9px;padding:7px 9px}}
+
+.scroll-progress{position:fixed;z-index:100;left:0;top:0;height:3px;width:0;background:linear-gradient(90deg,#7657f5,#ff70a5,#ffc85a)}
+body{background:radial-gradient(ellipse at 80% 0%,#eeeaff 0,transparent 32%),#f7f7fb}
+.site-header{background:#fbfaffdf}
+.hero{min-height:470px;margin-top:26px;border-radius:34px;background:linear-gradient(120deg,#211b46,#4b348c 54%,#8a5ce8);color:#fff;box-shadow:0 24px 70px #45317b30}
+.hero h1 span{color:#ffc7e0}.hero-copy>p,.hero-proof{color:#e0d9fa}.hero .eyebrow{color:#d7caff}.art-gamepad{filter:drop-shadow(0 20px 16px #100b2b77)}
+.hero-sticker{background:#ffcf70;color:#30234f;border-color:#30234f}
+.scroll-cue{position:absolute;left:7%;bottom:24px;display:flex;align-items:center;gap:12px;color:#e8e0ff;font-size:9px;letter-spacing:2px;font-weight:1000}.scroll-cue b{display:grid;place-items:center;width:25px;height:25px;border:1px solid #ffffff66;border-radius:50%;font-size:14px;animation:cue 1.5s ease-in-out infinite}
+.quick-stats{padding-top:30px;padding-bottom:48px}.quick-stats div{padding:14px 22px;border:1px solid #eae7f3;border-radius:17px;background:#ffffffb8}
+.library-section{padding-top:34px}.section-top h2{font-size:clamp(28px,4vw,40px)}
+.category-rail{position:sticky;top:78px;z-index:8;padding:12px 8px;margin:0 -8px 20px;background:#f7f7fbef;backdrop-filter:blur(14px);border-radius:16px}
+.game-grid{gap:22px}.game-card{border:1px solid #e8e5f1;border-radius:24px;box-shadow:0 9px 28px #2820440a}.game-card:hover{transform:translateY(-9px) scale(1.012);box-shadow:0 22px 45px #3d2b7020}.game-art{height:190px}.game-info{padding:18px}
+.lobby-panel{border:1px solid #e5def8;background:linear-gradient(120deg,#eeeaff,#fff0f6)}.bottom-banner{border-radius:28px;padding:34px;background:linear-gradient(110deg,#211b40,#6145bb 65%,#9367ed);box-shadow:0 20px 45px #48317c25}.site-footer{background:#f0eef8}
+.reveal{opacity:0;transform:translateY(32px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}.reveal.is-visible{opacity:1;transform:translateY(0)}.game-card.reveal{transition-delay:var(--reveal-delay,0ms)}
+@keyframes cue{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
+@media(max-width:700px){.hero{min-height:390px;padding:32px 23px 65px;border-radius:25px}.scroll-cue{left:23px;bottom:20px}.category-rail{top:68px}.game-art{height:145px}.quick-stats{gap:8px}.quick-stats div{padding:11px 9px}}
+@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.scroll-cue b{animation:none}}
