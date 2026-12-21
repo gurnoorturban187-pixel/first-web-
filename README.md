@@ -55,3 +55,9 @@ The creator endpoint accepts a hosted HTTPS game URL and stores a pending submis
 
 ## Deployment note
 GitHub Pages can host the static arcade, but it cannot run this Node.js API or WebSocket server. Deploy the Node server to a Node-compatible host or run it with Docker, then configure the frontend Socket.IO client to use that server origin when the frontend and API are hosted separately.
+
+
+The Node server serves the homepage and static assets as well as the API and Socket.IO endpoint, so one deployment can host the complete first version. Set FRONTEND_ORIGIN to the exact public site origin when deploying. Keep Supabase service-role credentials only in the hosting provider's secret environment settings.
+
+## Render deployment
+The repository includes render.yaml as a deployment blueprint. In Render, create a new Blueprint from this repository, review the service settings, and add Supabase environment secrets in the service dashboard before enabling creator submissions.
