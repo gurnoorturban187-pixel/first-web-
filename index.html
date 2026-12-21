@@ -54,6 +54,14 @@
       <div class="empty-state" id="emptyMessage" hidden><span>🕵️</span><h3>No games found</h3><p>Try another title or category.</p><button id="resetFilters" class="text-button" type="button">Clear filters</button></div>
     </section>
 
+    <section class="multiplayer-section" id="multiplayer">
+      <div class="section-top"><div><span class="eyebrow">PLAY TOGETHER</span><h2>Multiplayer lobby<span class="heading-dot">.</span></h2></div><span class="live-status" id="connectionStatus" data-online="false">Connecting…</span></div>
+      <div class="lobby-panel">
+        <div><span class="lobby-icon">🌐</span><h3>Make a room. Bring your crew.</h3><p>Create a private room or join a friend with a 4-character code. Real-time room presence is powered by the PlayNova server.</p></div>
+        <div class="lobby-controls"><button class="primary-button" id="createRoomBtn" type="button">Create room ↗</button><div class="join-room"><input id="roomCodeInput" maxlength="4" autocomplete="off" placeholder="ROOM CODE" aria-label="Room code"><button class="play-button" id="joinRoomBtn" type="button">Join room</button></div><button class="text-button" id="leaveRoomBtn" type="button" hidden>Leave room</button><p id="roomInfo" class="room-info" aria-live="polite">Connect to the live server to start a room.</p></div>
+      </div>
+    </section>
+
     <section class="bottom-banner"><div class="banner-icon">🌟</div><div><span class="eyebrow">YOUR NEXT HIGH SCORE AWAITS</span><h2>Take a little play break.</h2><p>Choose a favorite and see how far you can go.</p></div><a href="#game-library" class="banner-link">Find a game <span>→</span></a></section>
   </main>
 
@@ -66,6 +74,6 @@
       <div id="gameScreen" class="game-screen"></div>
     </section>
   </div>
-  <script src="script.js"></script>
+  <script src="script.js"></script>\n  <script src="/socket.io/socket.io.js"></script>\n  <script src="multiplayer.js"></script>
 </body>
 </html>
