@@ -6,9 +6,9 @@
   const leaveBtn = document.getElementById("leaveRoomBtn");
   const codeInput = document.getElementById("roomCodeInput");
   const roomInfo = document.getElementById("roomInfo");
-  if (!status || !window.io) return;
+  if (!status) return;\n  if (!window.io) { setStatus("Backend not deployed", false); roomInfo.textContent = "Deploy the PlayNova Node server to enable multiplayer."; return; }
 
-  const socket = window.io({ transports: ["websocket", "polling"] });
+  const socket = window.io(window.PLAYNOVA_API_URL || window.location.origin, { transports: ["websocket", "polling"] });
   let activeRoom = null;
 
   const setStatus = (text, online) => {
