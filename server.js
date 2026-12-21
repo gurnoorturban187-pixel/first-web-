@@ -1,4 +1,6 @@
 import "dotenv/config";
+import path from "node:path";
+import crypto from "node:crypto";
 import express from "express";
 import helmet from "helmet";
 import cors from "cors";
@@ -102,7 +104,7 @@ app.patch("/api/admin/submissions/:id", requireUser, requireAdmin, async (req, r
 });
 
 const rooms = new Map();
-const makeCode = () => Math.random().toString(36).slice(2, 6).toUpperCase();
+const makeCode = () => crypto.randomBytes(3).toString("hex").slice(0, 4).toUpperCase();
 io.on("connection", socket => {
   socket.on("room:create", (ack = () => {}) => {
     let code;
@@ -147,5 +149,19 @@ app.use((err, _req, res, _next) => {
   console.error(err);
   res.status(500).json({ error: "Unexpected server error." });
 });
-app.get("/", (_req, res) => res.json({ name: "PlayNova", docs: "/api/health" }));
+const siteRoot = process.cwd();
+app.get("/", (_req, res) => res.sendFile(path.join(siteRoot, "index.html")));
+app.get("/index.html", (_req, res) => res.sendFile(path.join(siteRoot, "index.html")));
+app.get("/style.css", (_req, res) => {
+  res.setHeader("Content-Type", "text/css; charset=utf-8");
+  res.sendFile(path.join(siteRoot, "style.css"));
+});
+app.get("/script.js", (_req, res) => {
+  res.setHeader("Content-Type", "text/javascript; charset=utf-8");
+  res.sendFile(path.join(siteRoot, "script.js"));
+});
+app.get("/multiplayer.js", (_req, res) => {
+  res.setHeader("Content-Type", "text/javascript; charset=utf-8");
+  res.sendFile(path.join(siteRoot, "multiplayer.js"));
+});
 httpServer.listen(PORT, () => console.log(`PlayNova API listening on port ${PORT}`));
